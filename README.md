@@ -71,13 +71,31 @@ git clone https://github.com/Nur-E-Alom/nvim-setup-config.git ~/Development/Pers
 cd ~/Development/Personal/nvim-setup-config
 ```
 
-### Step 3 — Copy your OCI private key (skip if not using OCI)
+### Step 3 — Restore private keys (OCI + GitHub personal)
+
+The repo ships with `OCI/ssh-backup/id_ed25519_personal.pub` — but private keys are never committed. Before a factory reset, copy them out manually:
+
+```bash
+# Before wiping — copy to iCloud or another safe location
+cp ~/.ssh/id_ed25519_personal ~/Library/Mobile\ Documents/com~apple~CloudDocs/ssh-backup/
+cp ~/Development/Personal/OCI/ssh-key-2025-08-11.key ~/Library/Mobile\ Documents/com~apple~CloudDocs/ssh-backup/
+```
+
+After reset, restore them before running the script:
 
 ```bash
 mkdir -p ~/Development/Personal/OCI
-cp /path/to/ssh-key-2025-08-11.key ~/Development/Personal/OCI/ssh-key-2025-08-11.key
+# Restore OCI key
+cp ~/Library/Mobile\ Documents/com~apple~CloudDocs/ssh-backup/ssh-key-2025-08-11.key \
+   ~/Development/Personal/OCI/ssh-key-2025-08-11.key
 chmod 600 ~/Development/Personal/OCI/ssh-key-2025-08-11.key
+
+# Restore personal GitHub key (skip Step 7 re-adding for this key if restored)
+cp ~/Library/Mobile\ Documents/com~apple~CloudDocs/ssh-backup/id_ed25519_personal ~/.ssh/
+chmod 600 ~/.ssh/id_ed25519_personal
 ```
+
+> The QP key (`id_ed25519_qp`) is intentionally **not backed up** — regenerate it fresh after reset and add only to na-siddiky-qp (see Step 7).
 
 ### Step 4 — Run the install script
 
@@ -136,18 +154,24 @@ gh auth login
 
 ### Step 7 — Add SSH keys to GitHub
 
-The script generated two keys. Add their public keys to the matching GitHub account:
+The script generated two keys. Add each public key to **the correct account only** — adding either key to both accounts causes GitHub to resolve the wrong identity on SSH.
+
+| Key file | Add to this GitHub account | NOT to |
+|----------|---------------------------|--------|
+| `~/.ssh/id_ed25519_personal.pub` | **NA-Siddiky** (personal) | na-siddiky-qp |
+| `~/.ssh/id_ed25519_qp.pub` | **na-siddiky-qp** (work) | NA-Siddiky |
 
 ```bash
 # from: anywhere
-cat ~/.ssh/id_ed25519_personal.pub   # → add to your personal github.com account
-cat ~/.ssh/id_ed25519_qp.pub         # → add to your QP github.com account
-# Both via: github.com → Settings → SSH and GPG keys → New SSH key
+cat ~/.ssh/id_ed25519_personal.pub   # → add to NA-Siddiky: github.com → Settings → SSH keys
+cat ~/.ssh/id_ed25519_qp.pub         # → add to na-siddiky-qp: github.com → Settings → SSH keys
 
-# Test both connections
-ssh -T git@github.com-personal   # → Hi Nur-E-Alom!
+# Test both — output must say the correct account name
+ssh -T git@github.com-personal   # → Hi NA-Siddiky!
 ssh -T git@github.com-qp         # → Hi na-siddiky-qp!
 ```
+
+> **If `ssh -T git@github.com-qp` says NA-Siddiky** — the QP key was added to the wrong account. Delete it from NA-Siddiky's SSH keys, then add `id_ed25519_qp.pub` to na-siddiky-qp instead.
 
 ### Step 8 — Verify the full setup
 

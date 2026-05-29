@@ -1,0 +1,5 @@
+# Ignore private keys — NEVER commit these
+*
+!.gitignore
+!*.pub
+!config
