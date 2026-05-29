@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git -C /Users/sid/Development/Personal/nvim-setup-config commit -m ' *)"
+    ]
+  }
+}
