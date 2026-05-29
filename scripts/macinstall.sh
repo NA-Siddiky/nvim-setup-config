@@ -56,8 +56,7 @@ set_apps() {
   # CLI tools
   local cli_tools=(
     zsh stow neovim git fastfetch tree-sitter ripgrep lazygit starship
-    fzf tmux fnm eza gh jq bat fd git-delta pnpm mosh
-    mas dockutil mysides
+    fzf tmux fnm eza gh jq bat fd git-delta pnpm mosh dockutil mysides
   )
 
   # GUI apps (casks)
