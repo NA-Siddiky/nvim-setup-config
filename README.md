@@ -516,6 +516,20 @@ ssh oci "sudo apt install mosh -y"
 # Also ensure UDP 60000–61000 is open: OCI Console → Networking → VCN → Security Lists
 ```
 
+**macOS Keychain pushes as the wrong GitHub account on HTTPS remotes**
+
+This happens when a repo is cloned via HTTPS — Keychain serves whichever GitHub credentials it stored first, ignoring which account you intended. The fix is already baked into the gitconfig setup: the per-directory configs (`~/.gitconfig-qp`, `~/.gitconfig-personal`) contain `[url]` rewrite rules that silently convert any `https://github.com/` URL into the correct SSH host alias at push/fetch time. This only activates after `set_ssh` has run and both SSH keys are added to their respective GitHub accounts.
+
+If you hit this on an already-cloned repo, switch its remote to SSH manually:
+```bash
+# from: the repo directory
+# Work repo
+git remote set-url origin git@github.com-qp:<org>/<repo>.git
+
+# Personal repo
+git remote set-url origin git@github.com-personal:<user>/<repo>.git
+```
+
 **Wrong git identity on a commit**
 ```bash
 # from: the project repo directory

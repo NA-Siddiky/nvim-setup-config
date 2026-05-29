@@ -158,12 +158,16 @@ EOF
 [user]
   name = ${WORK_GH_USER}
   email = ${WORK_EMAIL}
+[url "git@github.com-qp:"]
+  insteadOf = https://github.com/
 EOF
 
   cat > "$HOME/.gitconfig-personal" << EOF
 [user]
   name = ${PERSONAL_GH_USER}
   email = ${PERSONAL_EMAIL}
+[url "git@github.com-personal:"]
+  insteadOf = https://github.com/
 EOF
 
   notify "Git config written"
