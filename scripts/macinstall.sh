@@ -57,11 +57,14 @@ set_apps() {
   local cli_tools=(
     zsh stow neovim git fastfetch tree-sitter ripgrep lazygit starship
     fzf tmux fnm eza gh jq bat fd git-delta pnpm mosh
+    tailscale mas dockutil mysides
   )
 
   # GUI apps (casks)
   local casks=(
     ghostty raycast alt-tab shottr mos visual-studio-code
+    docker-desktop dbeaver-community rectangle google-chrome slack stats vlc thaw
+    google-gemini
   )
 
   for tool in "${cli_tools[@]}"; do
@@ -293,7 +296,7 @@ alias cat="bat --style=plain"
 #   ~/Development/Office/   → nur-e-alom.siddiky@questionpro.com
 
 # OCI remote dev
-alias oci="mosh --ssh='ssh -i ~/Development/Personal/OCI/ssh-key-2025-08-11.key' ubuntu@${OCI_IP}"
+alias oci="mosh --ssh='ssh -i ${OCI_KEY}' ubuntu@${OCI_IP}"
 alias oci-ssh="ssh oci"
 
 # VS Code CLI (macOS only)
@@ -386,7 +389,7 @@ Host github.com-personal
 Host oci
     HostName ${OCI_IP}
     User ubuntu
-    IdentityFile ~/Development/Personal/OCI/ssh-key-2025-08-11.key
+    IdentityFile ${OCI_KEY}
     AddKeysToAgent yes
     UseKeychain yes
     ServerAliveInterval 60
@@ -400,7 +403,10 @@ set_dev_dirs() {
   echo -e "${BLUE}Creating development directory structure...${NC}"
   mkdir -p "$HOME/Development/Personal/OCI"
   mkdir -p "$HOME/Development/Office"
-  echo -e "${GREEN}Created ~/Development/Personal/ and ~/Development/Office/${NC}"
+  # Apply green Finder label (label index 6 = Green)
+  osascript -e "tell application \"Finder\" to set label index of (POSIX file \"$HOME/Development/Personal\" as alias) to 6" 2>/dev/null || true
+  osascript -e "tell application \"Finder\" to set label index of (POSIX file \"$HOME/Development/Office\" as alias) to 6" 2>/dev/null || true
+  echo -e "${GREEN}Created ~/Development/Personal/ and ~/Development/Office/ (green labels applied)${NC}"
 }
 
 set_fonts() {
@@ -428,6 +434,11 @@ set_mac_defaults() {
   defaults write NSGlobalDomain AppleShowAllExtensions -bool true
   defaults write com.apple.finder ShowPathbar -bool true
   killall Finder
+
+  # Finder sidebar — pin Development as a Favorite
+  if command -v mysides >/dev/null 2>&1; then
+    mysides add "Development" "file://$HOME/Development/"
+  fi
 
   # Keyboard — fast key repeat (essential for Neovim)
   defaults write -g ApplePressAndHoldEnabled -bool false
@@ -645,6 +656,78 @@ WFLOW
   notify "'Open in VS Code' Quick Action installed"
 }
 
+set_dock() {
+  echo -e "${BLUE}Configuring Dock layout...${NC}"
+  if ! command -v dockutil >/dev/null 2>&1; then
+    echo -e "${RED}dockutil not found — run set_apps first${NC}"
+    return 1
+  fi
+
+  dockutil --remove all --no-restart
+
+  local main_apps=(
+    "/Applications/Raycast.app"
+    "/Applications/Ghostty.app"
+    "/Applications/Visual Studio Code.app"
+    "/Applications/Google Chrome.app"
+    "/Applications/Gemini.app"
+    "/Applications/Slack.app"
+  )
+  for app in "${main_apps[@]}"; do
+    if [[ -d "$app" ]]; then
+      dockutil --add "$app" --no-restart
+    else
+      echo -e "${YELLOW}  Skipping $(basename "$app" .app) — not installed yet${NC}"
+    fi
+  done
+
+  dockutil --add '' --type small-spacer --section apps --no-restart
+
+  local secondary_apps=(
+    "/System/Applications/FaceTime.app"
+    "/Applications/Amphetamine.app"
+  )
+  for app in "${secondary_apps[@]}"; do
+    if [[ -d "$app" ]]; then
+      dockutil --add "$app" --no-restart
+    else
+      echo -e "${YELLOW}  Skipping $(basename "$app" .app) — not installed yet${NC}"
+    fi
+  done
+
+  # Right side: Development folder stack + Downloads stack
+  dockutil --add "$HOME/Development" --view fan --display folder --sort name --no-restart
+  dockutil --add "$HOME/Downloads"   --view fan --display stack  --sort dateadded --no-restart
+
+  killall Dock
+  notify "Dock configured"
+}
+
+set_mas_apps() {
+  echo -e "${BLUE}Installing App Store apps via mas...${NC}"
+  if ! command -v mas >/dev/null 2>&1; then
+    echo -e "${RED}mas not found — run set_apps first${NC}"
+    return 1
+  fi
+  if ! mas account >/dev/null 2>&1; then
+    echo -e "${YELLOW}Not signed into App Store. Sign in via System Settings → App Store, then re-run: bash scripts/macinstall.sh set_mas_apps${NC}"
+    return 1
+  fi
+
+  local mas_apps=(
+    "937984704"  # Amphetamine  — keep-awake utility
+    "310633997"  # WhatsApp
+  )
+
+  for app_id in "${mas_apps[@]}"; do
+    mas install "$app_id" 2>/dev/null && \
+      echo -e "${GREEN}  ✓ ${app_id}${NC}" || \
+      echo -e "${YELLOW}  Warning: ${app_id} failed (may already be installed)${NC}"
+  done
+
+  notify "App Store apps installed"
+}
+
 # ── Step runner ───────────────────────────────────────────────────────────
 ALL_STEPS=(
   set_homebrew
@@ -658,6 +741,8 @@ ALL_STEPS=(
   set_fonts
   set_mac_defaults
   set_vscode_finder_action
+  set_mas_apps
+  set_dock
 )
 
 FAILED_STEPS=()
