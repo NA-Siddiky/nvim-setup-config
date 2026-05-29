@@ -103,15 +103,18 @@ What it does, in order:
 | # | Function | What it does |
 |---|----------|-------------|
 | 1 | `set_homebrew` | Installs Homebrew, writes PATH to `~/.zprofile` |
-| 2 | `set_apps` | Installs all CLI tools and GUI apps, runs `brew cleanup` |
+| 2 | `set_apps` | Installs all CLI tools and GUI apps via brew, runs `brew cleanup` |
 | 3 | `set_node` | Installs Node LTS via fnm, installs bun |
-| 4 | `set_dev_dirs` | Creates `~/Development/Personal/OCI/` and `~/Development/Office/` |
+| 4 | `set_dev_dirs` | Creates `~/Development/Personal/OCI/` and `~/Development/Office/`, applies green Finder label to both |
 | 5 | `set_gitconfig` | Writes `~/.gitconfig`, identity sub-configs, `~/.gitignore_global` |
 | 6 | `set_dotfiles` | Installs oh-my-zsh + plugins, writes `dotfiles/zsh/.zshrc` |
 | 7 | `set_stow` | Symlinks all dotfiles packages to `~` — see package table above |
 | 8 | `set_ssh` | Generates SSH keys, adds to Keychain, writes `~/.ssh/config` |
-| 9 | `set_mac_defaults` | Applies Dock, Finder, and keyboard preferences |
-| 10 | `set_vscode_finder_action` | Installs "Open in VS Code" right-click Quick Action in Finder |
+| 9 | `set_fonts` | Installs JetBrains Mono Nerd Font (required for terminal icons) |
+| 10 | `set_mac_defaults` | Dock autohide, Finder list view + path bar, fast key repeat, pins Development to Finder sidebar |
+| 11 | `set_vscode_finder_action` | Installs "Open in VS Code" right-click Quick Action in Finder |
+| 12 | `set_mas_apps` | Installs App Store apps (Amphetamine, WhatsApp) via `mas` — requires App Store sign-in |
+| 13 | `set_dock` | Builds exact Dock layout: Raycast → Ghostty → Code → Chrome → Gemini → Slack + Development/Downloads stacks |
 
 ### Step 5 — Restart the terminal
 
@@ -266,10 +269,19 @@ This layout is load-bearing — git identity auto-switches based on which direct
 |-----|-----|
 | **Ghostty** | GPU-accelerated terminal. Transparent titlebar with window controls visible. |
 | **VS Code** | Editor + Remote SSH extension for editing directly on OCI. |
-| **Raycast** | Spotlight replacement — clipboard history (`Cmd+Shift+V`), window manager, snippets, folder search. Needs one-time config — see Step 9C. |
+| **Google Chrome** | Primary browser. |
+| **Raycast** | Spotlight replacement — clipboard history (`Cmd+Shift+V`), window manager, snippets, folder search. |
 | **AltTab** | Switches between windows of the same app (e.g. two Chrome windows). |
+| **Rectangle** | Window snapping — drag to edge to snap, keyboard shortcuts for halves/quarters. |
 | **Shottr** | Screenshot with pixel ruler, color picker, OCR, annotations. |
 | **Mos** | Mouse smoothing for external mice — makes scroll feel like a trackpad. |
+| **Docker Desktop** | Container runtime for local dev and OCI parity. |
+| **DBeaver Community** | Database GUI — connects to Postgres, MySQL, SQLite, etc. |
+| **Slack** | Work comms. |
+| **Google Gemini** | Google AI assistant desktop app. |
+| **Stats** | System CPU/RAM/network stats in the menu bar. |
+| **VLC** | Media player. |
+| **Thaw** | Suspends and resumes resource-heavy apps to free up CPU/RAM. |
 
 ---
 
