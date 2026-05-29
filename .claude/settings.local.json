@@ -21,7 +21,16 @@
       "Bash(/bin/cp ~/Development/Personal/nvim-setup-config/dotfiles/ghostty/.config/ghostty/config.bak ~/Development/Personal/nvim-setup-config/dotfiles/ghostty/.config/ghostty/config)",
       "Bash(/bin/ls -la ~/Development/Personal/nvim-setup-config/dotfiles/ghostty/.config/ghostty/)",
       "Bash(defaults write *)",
-      "Bash(killall Dock)"
+      "Bash(killall Dock)",
+      "Bash(brew list *)",
+      "Bash(pnpm list *)",
+      "Bash(bun pm *)",
+      "Bash(code --list-extensions)",
+      "Bash(defaults read *)",
+      "Bash(mas list *)",
+      "Bash(bash -n /Users/sid/Development/Personal/nvim-setup-config/scripts/macinstall.sh)",
+      "Bash(sed -n '57,70p' /Users/sid/Development/Personal/nvim-setup-config/scripts/macinstall.sh)",
+      "Bash(sed -n '765,785p' /Users/sid/Development/Personal/nvim-setup-config/scripts/macinstall.sh)"
     ]
   }
 }
