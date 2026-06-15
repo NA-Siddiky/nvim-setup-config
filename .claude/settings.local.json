@@ -33,7 +33,11 @@
       "Bash(sed -n '765,785p' /Users/sid/Development/Personal/nvim-setup-config/scripts/macinstall.sh)",
       "Bash(git -C /Users/sid/Development/Personal/nvim-setup-config add scripts/macinstall.sh README.md)",
       "Bash(git -C /Users/sid/Development/Personal/nvim-setup-config commit -m ' *)",
-      "Bash(git -C /Users/sid/Development/Personal/nvim-setup-config push)"
+      "Bash(git -C /Users/sid/Development/Personal/nvim-setup-config push)",
+      "Bash(grep -E '\\\\.app$')",
+      "Bash(brew search *)",
+      "Bash(curl -s \"https://itunes.apple.com/lookup?bundleId=com.ClaudeUsage&country=us\")",
+      "Bash(python3 -c \"import sys,json; r=json.load\\(sys.stdin\\); [print\\(x.get\\('trackId'\\),x.get\\('trackName'\\)\\) for x in r.get\\('results',[]\\)]\")"
     ]
   }
 }
