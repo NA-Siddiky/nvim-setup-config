@@ -56,14 +56,14 @@ set_apps() {
   # CLI tools
   local cli_tools=(
     zsh stow neovim git fastfetch tree-sitter ripgrep lazygit starship
-    fzf tmux fnm eza gh jq bat fd git-delta pnpm mosh dockutil mysides
+    fzf tmux fnm eza gh jq bat fd git-delta pnpm mosh dockutil mysides mas
   )
 
   # GUI apps (casks)
   local casks=(
     ghostty raycast alt-tab shottr mos visual-studio-code
     docker-desktop dbeaver-community rectangle google-chrome slack stats vlc thaw
-    google-gemini
+    google-gemini claude-code aldente onedrive
   )
 
   for tool in "${cli_tools[@]}"; do
@@ -668,15 +668,21 @@ set_dock() {
 
   dockutil --remove all --no-restart
 
-  local main_apps=(
-    "/Applications/Raycast.app"
-    "/Applications/Ghostty.app"
+  # Dock layout mirrors current M1 (left → right):
+  # App Store, VS Code, DBeaver, Ghostty, Chrome, Gemini, Slack, System Settings,
+  # Excel-PWA (if user has installed it via Chrome), Development folder.
+  local dock_apps=(
+    "/System/Applications/App Store.app"
     "/Applications/Visual Studio Code.app"
+    "/Applications/DBeaver.app"
+    "/Applications/Ghostty.app"
     "/Applications/Google Chrome.app"
     "/Applications/Gemini.app"
     "/Applications/Slack.app"
+    "/System/Applications/System Settings.app"
+    "$HOME/Applications/Chrome Apps.localized/Microsoft Excel.app"
   )
-  for app in "${main_apps[@]}"; do
+  for app in "${dock_apps[@]}"; do
     if [[ -d "$app" ]]; then
       dockutil --add "$app" --no-restart
     else
@@ -684,23 +690,8 @@ set_dock() {
     fi
   done
 
-  dockutil --add '' --type small-spacer --section apps --no-restart
-
-  local secondary_apps=(
-    "/System/Applications/FaceTime.app"
-    "/Applications/Amphetamine.app"
-  )
-  for app in "${secondary_apps[@]}"; do
-    if [[ -d "$app" ]]; then
-      dockutil --add "$app" --no-restart
-    else
-      echo -e "${YELLOW}  Skipping $(basename "$app" .app) — not installed yet${NC}"
-    fi
-  done
-
-  # Right side: Development folder stack + Downloads stack
+  # Right side: Development folder stack
   dockutil --add "$HOME/Development" --view fan --display folder --sort name --no-restart
-  dockutil --add "$HOME/Downloads"   --view fan --display stack  --sort dateadded --no-restart
 
   killall Dock
   notify "Dock configured"
@@ -718,8 +709,9 @@ set_mas_apps() {
   fi
 
   local mas_apps=(
-    "937984704"  # Amphetamine  — keep-awake utility
-    "310633997"  # WhatsApp
+    "937984704"   # Amphetamine — keep-awake utility
+    "310633997"   # WhatsApp
+    "6755173244"  # Usage for Claude — Claude usage menubar app
   )
 
   for app_id in "${mas_apps[@]}"; do
@@ -729,6 +721,58 @@ set_mas_apps() {
   done
 
   notify "App Store apps installed"
+}
+
+set_vscode_extensions() {
+  echo -e "${BLUE}Installing VS Code extensions...${NC}"
+  local code_bin="/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
+  local ext_file="$DOTFILES_DIR/vscode/extensions.txt"
+
+  if [[ ! -x "$code_bin" ]]; then
+    echo -e "${RED}VS Code not found — run set_apps first${NC}"
+    return 1
+  fi
+  if [[ ! -f "$ext_file" ]]; then
+    echo -e "${YELLOW}$ext_file not found — skipping${NC}"
+    return 0
+  fi
+
+  while IFS= read -r ext; do
+    [[ -z "$ext" || "$ext" =~ ^# ]] && continue
+    if "$code_bin" --install-extension "$ext" --force >/dev/null 2>&1; then
+      echo -e "${GREEN}  ✓ $ext${NC}"
+    else
+      echo -e "${YELLOW}  Warning: $ext failed${NC}"
+      log_action "Failed VS Code ext: $ext"
+    fi
+  done < "$ext_file"
+
+  notify "VS Code extensions installed"
+}
+
+set_tmux() {
+  echo -e "${BLUE}Bootstrapping tmux plugin manager (TPM)...${NC}"
+  local tpm_dir="$HOME/.config/tmux/plugins/tpm"
+
+  if [[ ! -d "$tpm_dir" ]]; then
+    mkdir -p "$(dirname "$tpm_dir")"
+    git clone https://github.com/tmux-plugins/tpm "$tpm_dir" || {
+      echo -e "${RED}Error: failed to clone TPM${NC}"
+      log_action "Failed TPM clone"
+      return 1
+    }
+  else
+    echo -e "${GREEN}TPM already cloned.${NC}"
+  fi
+
+  # Headless plugin install (does not require a running tmux session)
+  if [[ -x "$tpm_dir/bin/install_plugins" ]]; then
+    "$tpm_dir/bin/install_plugins" >/dev/null 2>&1 && \
+      echo -e "${GREEN}  ✓ tmux plugins installed${NC}" || \
+      echo -e "${YELLOW}  Warning: plugin install reported errors (run prefix+I inside tmux to retry)${NC}"
+  fi
+
+  notify "tmux plugins bootstrapped"
 }
 
 # ── Step runner ───────────────────────────────────────────────────────────
@@ -744,6 +788,8 @@ ALL_STEPS=(
   set_fonts
   set_mac_defaults
   set_vscode_finder_action
+  set_vscode_extensions
+  set_tmux
   set_mas_apps
   set_dock
 )

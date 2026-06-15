@@ -29,6 +29,7 @@ Everything in `dotfiles/` is managed by GNU Stow. Each subfolder is a **package*
 | `ghostty` | `~/.config/ghostty/config` | macOS only | `Cmd+Shift+,` inside Ghostty, or quit and reopen |
 | `pi` | `~/.pi/` | All | Restart the pi agent |
 | `stow` | `~/.stow-global-ignore` | All | No reload needed |
+| `vscode` | not stowed — `extensions.txt` read by `set_vscode_extensions` | macOS only | Re-run `bash scripts/macinstall.sh set_vscode_extensions` |
 
 **To apply any dotfile change** (run from repo root):
 
@@ -131,8 +132,10 @@ What it does, in order:
 | 9 | `set_fonts` | Installs JetBrains Mono Nerd Font (required for terminal icons) |
 | 10 | `set_mac_defaults` | Dock autohide, Finder list view + path bar, fast key repeat, pins Development to Finder sidebar |
 | 11 | `set_vscode_finder_action` | Installs "Open in VS Code" right-click Quick Action in Finder |
-| 12 | `set_mas_apps` | Installs App Store apps (Amphetamine, WhatsApp) via `mas` — requires App Store sign-in |
-| 13 | `set_dock` | Builds exact Dock layout: Raycast → Ghostty → Code → Chrome → Gemini → Slack + Development/Downloads stacks |
+| 12 | `set_vscode_extensions` | Installs all VS Code extensions listed in `dotfiles/vscode/extensions.txt` (`code --install-extension` per line) |
+| 13 | `set_tmux` | Clones TPM to `~/.config/tmux/plugins/tpm` and headlessly installs all plugins declared in `tmux.conf` |
+| 14 | `set_mas_apps` | Installs App Store apps (Amphetamine, WhatsApp, Usage for Claude) via `mas` — requires App Store sign-in |
+| 15 | `set_dock` | Builds exact Dock layout (M1 mirror): App Store → VS Code → DBeaver → Ghostty → Chrome → Gemini → Slack → System Settings → Excel-PWA → Development/ |
 
 ### Step 5 — Restart the terminal
 
@@ -202,6 +205,17 @@ All green — setup is complete.
 > **One-time manual steps after install:**
 > - **Raycast folder search** — Raycast → `Cmd+,` → Extensions → File Search → enable **Folders**
 > - **"Open in VS Code" Quick Action** — already installed by the script. If Finder doesn't show it yet, go to System Settings → Privacy & Security → Extensions → Finder Extensions and enable it, or log out and back in.
+> - **AlDente helper grant** — first launch prompts to install "AlDente Helper" (admin password required). Set charge limit to 80% in the menu bar app.
+> - **OneDrive sign-in** — first launch requires Microsoft account sign-in to start syncing.
+> - **Excel-PWA dock pin** — the M1 dock includes Microsoft Excel as a Chrome PWA at `~/Applications/Chrome Apps.localized/Microsoft Excel.app`. This path doesn't exist on a fresh install. To recreate: open Chrome → go to `office.com` → sign in → open Excel → menu bar → File → "Install Excel as App". Then re-run `bash scripts/macinstall.sh set_dock` to add it to the dock.
+> - **FortiClient (work VPN)** — not installed by the script. Download from your IT portal manually after setup; macOS will prompt for system extension approval on first launch.
+> - **VS Code Settings Sync (optional)** — extensions are installed from `dotfiles/vscode/extensions.txt`, but settings/keybindings/snippets are not. Sign into Settings Sync (gear icon → Backup and Sync Settings) to pull those from your existing account.
+> - **Refresh the VS Code extensions list** — when you add a new extension on the M1 (or later, the M5), capture it back into the repo so the next install stays a true mirror:
+>   ```bash
+>   code --list-extensions | sort > dotfiles/vscode/extensions.txt
+>   git -C ~/Development/Personal/nvim-setup-config add dotfiles/vscode/extensions.txt
+>   git -C ~/Development/Personal/nvim-setup-config commit -m "chore: refresh vscode extension list"
+>   ```
 
 ---
 
@@ -306,6 +320,9 @@ This layout is load-bearing — git identity auto-switches based on which direct
 | **Stats** | System CPU/RAM/network stats in the menu bar. |
 | **VLC** | Media player. |
 | **Thaw** | Suspends and resumes resource-heavy apps to free up CPU/RAM. |
+| **Claude Code** | Anthropic's terminal-based AI coding assistant. Installed via `claude-code` brew cask. |
+| **AlDente** | Caps battery charge (e.g. 80%) to slow lithium-ion wear on a machine that lives plugged in. |
+| **OneDrive** | Microsoft file sync — work documents, shared folders. Requires sign-in on first launch. |
 
 ---
 
