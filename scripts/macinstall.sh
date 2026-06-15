@@ -377,6 +377,7 @@ Host github.com-qp
     HostName github.com
     User git
     IdentityFile ~/.ssh/id_ed25519_qp
+    IdentitiesOnly yes
     AddKeysToAgent yes
     UseKeychain yes
 
@@ -385,6 +386,7 @@ Host github.com-personal
     HostName github.com
     User git
     IdentityFile ~/.ssh/id_ed25519_personal
+    IdentitiesOnly yes
     AddKeysToAgent yes
     UseKeychain yes
 
