@@ -37,7 +37,10 @@
       "Bash(grep -E '\\\\.app$')",
       "Bash(brew search *)",
       "Bash(curl -s \"https://itunes.apple.com/lookup?bundleId=com.ClaudeUsage&country=us\")",
-      "Bash(python3 -c \"import sys,json; r=json.load\\(sys.stdin\\); [print\\(x.get\\('trackId'\\),x.get\\('trackName'\\)\\) for x in r.get\\('results',[]\\)]\")"
+      "Bash(python3 -c \"import sys,json; r=json.load\\(sys.stdin\\); [print\\(x.get\\('trackId'\\),x.get\\('trackName'\\)\\) for x in r.get\\('results',[]\\)]\")",
+      "Bash(scutil --get ComputerName)",
+      "Bash(scutil --get LocalHostName)",
+      "Bash(scutil --get HostName)"
     ]
   }
 }
