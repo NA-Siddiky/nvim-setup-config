@@ -423,14 +423,25 @@ set_fonts() {
 set_mac_defaults() {
   echo -e "${BLUE}Applying macOS defaults...${NC}"
 
-  # Dock — instant autohide, no recents, pinned + open apps (default behavior)
+  # Dock — instant autohide, no recents, magnified, pinned + open apps
   defaults write com.apple.dock autohide -bool true
   defaults write com.apple.dock autohide-time-modifier -int 0
   defaults write com.apple.dock autohide-delay -float 0
   defaults write com.apple.dock show-recents -bool false
   defaults write com.apple.dock static-only -bool false
   defaults write com.apple.dock expose-group-apps -bool true
+  defaults write com.apple.dock magnification -bool true
+  defaults write com.apple.dock tilesize -int 58
+
+  # Hot corner — bottom-right = Quick Note (14)
+  defaults write com.apple.dock wvous-br-corner -int 14
+  defaults write com.apple.dock wvous-br-modifier -int 0
+
   killall Dock
+
+  # Appearance — Dark mode + yellow/gold accent (3)
+  defaults write -g AppleInterfaceStyle -string "Dark"
+  defaults write -g AppleAccentColor -int 3
 
   # Finder — list view, show extensions, show path bar
   defaults write com.apple.finder FXPreferredViewStyle -string "Nlsv"
@@ -750,11 +761,39 @@ set_vscode_extensions() {
   notify "VS Code extensions installed"
 }
 
+set_wallpaper() {
+  echo -e "${BLUE}Installing wallpaper...${NC}"
+  local src_dir="$DOTFILES_DIR/wallpapers"
+  local dst_dir="$HOME/Pictures/oracle"
+  local primary="$dst_dir/oracle-1.png"
+
+  if [[ ! -d "$src_dir" ]]; then
+    echo -e "${YELLOW}$src_dir not found — skipping${NC}"
+    return 0
+  fi
+
+  mkdir -p "$dst_dir"
+  cp -n "$src_dir"/*.png "$dst_dir/" 2>/dev/null || true
+
+  if [[ -f "$primary" ]]; then
+    osascript -e "tell application \"System Events\" to set picture of every desktop to \"$primary\"" 2>/dev/null || \
+      echo -e "${YELLOW}  Warning: could not set desktop picture (grant Automation permission and re-run)${NC}"
+    echo -e "${GREEN}  ✓ wallpaper set: $primary${NC}"
+  else
+    echo -e "${YELLOW}  Wallpaper file missing: $primary${NC}"
+  fi
+
+  notify "Wallpaper installed"
+}
+
 set_tmux() {
   echo -e "${BLUE}Bootstrapping tmux plugin manager (TPM)...${NC}"
   local tpm_dir="$HOME/.config/tmux/plugins/tpm"
+  local installer="$tpm_dir/bin/install_plugins"
 
-  if [[ ! -d "$tpm_dir" ]]; then
+  # Treat a missing OR partial clone (no install_plugins script) as needing a fresh clone
+  if [[ ! -f "$installer" ]]; then
+    rm -rf "$tpm_dir"
     mkdir -p "$(dirname "$tpm_dir")"
     git clone https://github.com/tmux-plugins/tpm "$tpm_dir" || {
       echo -e "${RED}Error: failed to clone TPM${NC}"
@@ -765,11 +804,19 @@ set_tmux() {
     echo -e "${GREEN}TPM already cloned.${NC}"
   fi
 
-  # Headless plugin install (does not require a running tmux session)
-  if [[ -x "$tpm_dir/bin/install_plugins" ]]; then
-    "$tpm_dir/bin/install_plugins" >/dev/null 2>&1 && \
-      echo -e "${GREEN}  ✓ tmux plugins installed${NC}" || \
-      echo -e "${YELLOW}  Warning: plugin install reported errors (run prefix+I inside tmux to retry)${NC}"
+  if [[ ! -x "$installer" ]]; then
+    echo -e "${RED}Error: TPM installer still missing after clone${NC}"
+    return 1
+  fi
+
+  # Capture output so we can detect actual failures (silent success was hiding empty clones)
+  local out
+  if out="$("$installer" 2>&1)"; then
+    echo "$out" | sed 's/^/  /'
+    echo -e "${GREEN}  ✓ tmux plugins installed${NC}"
+  else
+    echo "$out" | sed 's/^/  /'
+    echo -e "${YELLOW}  Warning: plugin install reported errors (run prefix+I inside tmux to retry)${NC}"
   fi
 
   notify "tmux plugins bootstrapped"
@@ -790,6 +837,7 @@ ALL_STEPS=(
   set_vscode_finder_action
   set_vscode_extensions
   set_tmux
+  set_wallpaper
   set_mas_apps
   set_dock
 )

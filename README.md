@@ -30,6 +30,7 @@ Everything in `dotfiles/` is managed by GNU Stow. Each subfolder is a **package*
 | `pi` | `~/.pi/` | All | Restart the pi agent |
 | `stow` | `~/.stow-global-ignore` | All | No reload needed |
 | `vscode` | not stowed — `extensions.txt` read by `set_vscode_extensions` | macOS only | Re-run `bash scripts/macinstall.sh set_vscode_extensions` |
+| `wallpapers` | not stowed — `*.png` copied to `~/Pictures/oracle/` by `set_wallpaper` | macOS only | Re-run `bash scripts/macinstall.sh set_wallpaper` |
 
 **To apply any dotfile change** (run from repo root):
 
@@ -130,12 +131,13 @@ What it does, in order:
 | 7 | `set_stow` | Symlinks all dotfiles packages to `~` — see package table above |
 | 8 | `set_ssh` | Generates SSH keys, adds to Keychain, writes `~/.ssh/config` |
 | 9 | `set_fonts` | Installs JetBrains Mono Nerd Font (required for terminal icons) |
-| 10 | `set_mac_defaults` | Dock autohide, Finder list view + path bar, fast key repeat, pins Development to Finder sidebar |
+| 10 | `set_mac_defaults` | Dock autohide + magnification + tilesize 58, Finder list view + path bar, fast key repeat, Dark mode + gold accent (3), bottom-right hot corner = Quick Note, pins Development to Finder sidebar |
 | 11 | `set_vscode_finder_action` | Installs "Open in VS Code" right-click Quick Action in Finder |
 | 12 | `set_vscode_extensions` | Installs all VS Code extensions listed in `dotfiles/vscode/extensions.txt` (`code --install-extension` per line) |
-| 13 | `set_tmux` | Clones TPM to `~/.config/tmux/plugins/tpm` and headlessly installs all plugins declared in `tmux.conf` |
-| 14 | `set_mas_apps` | Installs App Store apps (Amphetamine, WhatsApp, Usage for Claude) via `mas` — requires App Store sign-in |
-| 15 | `set_dock` | Builds exact Dock layout (M1 mirror): App Store → VS Code → DBeaver → Ghostty → Chrome → Gemini → Slack → System Settings → Excel-PWA → Development/ |
+| 13 | `set_tmux` | Clones TPM to `~/.config/tmux/plugins/tpm` and headlessly installs all 8 plugins declared in `tmux.conf` |
+| 14 | `set_wallpaper` | Copies `dotfiles/wallpapers/*.png` to `~/Pictures/oracle/` and sets `oracle-1.png` as the desktop picture |
+| 15 | `set_mas_apps` | Installs App Store apps (Amphetamine, WhatsApp, Usage for Claude) via `mas` — requires App Store sign-in |
+| 16 | `set_dock` | Builds exact Dock layout (M1 mirror): App Store → VS Code → DBeaver → Ghostty → Chrome → Gemini → Slack → System Settings → Excel-PWA → Development/ |
 
 ### Step 5 — Restart the terminal
 
